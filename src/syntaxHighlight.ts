@@ -1,7 +1,7 @@
 import { EditorView, ViewUpdate, Decoration, DecorationSet, ViewPlugin } from "@codemirror/view";
 import { App } from "obsidian";
-import { getPosSpans, NlpLanguage } from "nlp";
-import MultilanguagePosHighlightPlugin from "main";
+import { getPosSpans, NlpLanguage } from "./nlp";
+import MultilanguagePosHighlightPlugin from "./main";
 
 
 export interface DecorationSpec {

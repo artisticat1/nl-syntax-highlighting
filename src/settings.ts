@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting, SettingDefinitionItem, debounce } from 'obsidian';
-import MultilanguagePosHighlightPlugin from 'main';
-import { NlpLanguage, LANGUAGES, QUALITY_META } from "nlp";
+import MultilanguagePosHighlightPlugin from './main';
+import { NlpLanguage, LANGUAGES, QUALITY_META } from "./nlp";
 
 
 export interface MultilanguagePosHighlightPluginSettings {

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import nlp from "compromise";
 import CompromiseView from "compromise/types/view/one";
-import { getPosSpans, getNlp, hasNlpInstance, LANGUAGES } from "../nlp";
+import { getPosSpans, getNlp, hasNlpInstance, LANGUAGES } from "../src/nlp";
 
 interface Span { partOfSpeech: string; start: number; end: number; }
 

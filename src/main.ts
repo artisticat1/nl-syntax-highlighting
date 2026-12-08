@@ -1,6 +1,6 @@
 import { Plugin } from 'obsidian';
-import { MultilanguagePosHighlightViewPlugin } from 'syntaxHighlight';
-import { MultilanguagePosHighlightPluginSettings, DEFAULT_SETTINGS, MultilanguagePosHighlightSettingTab } from 'settings';
+import { MultilanguagePosHighlightViewPlugin } from './syntaxHighlight';
+import { MultilanguagePosHighlightPluginSettings, DEFAULT_SETTINGS, MultilanguagePosHighlightSettingTab } from './settings';
 import { Extension } from '@codemirror/state';
 
 
