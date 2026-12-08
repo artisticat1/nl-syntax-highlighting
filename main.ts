@@ -1,4 +1,4 @@
-import { Notice, Plugin, normalizePath } from 'obsidian';
+import { Notice, Plugin } from 'obsidian';
 import { NLSyntaxHighlightViewPlugin } from 'syntaxHighlight';
 import { NLSyntaxHighlightPluginSettings, DEFAULT_SETTINGS, NLSyntaxHighlightSettingTab } from 'settings';
 import { Extension } from '@codemirror/state';
@@ -20,13 +20,9 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 		this.addSettingTab(new NLSyntaxHighlightSettingTab(this.app, this));
 
 		// language packs (all languages except bundled English) are cached in the plugin dir
-		// manifest.dir is relative to the vault root; the adapter API wants vault-relative
-		// paths, but require() needs an absolute path -> compute both.
-		const pluginDirRel = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
-		const adapterAny = this.app.vault.adapter as unknown as { getBasePath?: () => string; basePath?: string };
-		const basePath: string = typeof adapterAny.getBasePath === "function" ? adapterAny.getBasePath() : (adapterAny.basePath ?? "");
-		const pluginDirAbs = basePath ? normalizePath(`${basePath}/${pluginDirRel}`) : pluginDirRel;
-		this.packManager = new LanguagePackManager(this.app, pluginDirRel, pluginDirAbs);
+		// manifest.dir is vault-relative, which is exactly what the adapter API expects
+		const pluginDir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+		this.packManager = new LanguagePackManager(this.app, pluginDir);
 		this.cachedLanguages = await this.packManager.scanCached();
 
 		// preload the selected language pack in the background if it is not bundled
