@@ -1,6 +1,6 @@
 import { EditorView, ViewUpdate, Decoration, DecorationSet, ViewPlugin } from "@codemirror/view";
 import { getPosSpans, NlpLanguage } from "nlp";
-import NLSyntaxHighlightPlugin from "main";
+import MultilanguagePosHighlightPlugin from "main";
 
 
 export interface DecorationSpec {
@@ -35,7 +35,7 @@ function getDecosOnLine(view: EditorView, lineNumber: number) {
     const docText = view.state.sliceDoc(line.from, line.to);
 
     // @ts-ignore
-    const plugin:NLSyntaxHighlightPlugin = window.app.plugins.plugins['nl-syntax-highlighting'];
+    const plugin:MultilanguagePosHighlightPlugin = window.app.plugins.plugins['multilanguage-pos-highlighter'];
     const language: NlpLanguage = plugin.settings.language;
 
     for (const span of getPosSpans(docText, language)) {
@@ -79,7 +79,7 @@ function decosByLineToDecorationSet(view: EditorView, decorationsByLine: {[lineN
 }
 
 
-export const NLSyntaxHighlightViewPlugin = ViewPlugin.fromClass(class {
+export const MultilanguagePosHighlightViewPlugin = ViewPlugin.fromClass(class {
     decorations: DecorationSet;
     decorationsByLine: {[lineNumber: number]: DecorationSpec[]};
 
