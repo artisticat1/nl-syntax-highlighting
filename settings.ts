@@ -65,7 +65,7 @@ export class NLSyntaxHighlightSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 		.setName("Language")
-		.setDesc("Language used for part-of-speech detection. 🟢 stable · 🟡 beta · 🔴 experimental. Only downloaded languages are listed — get more under Misc → Language packs.")
+		.setDesc("Language used for part-of-speech detection. 🟢 stable, 🟡 beta, 🔴 experimental. Download languages under 'Language packs'.")
 		.addDropdown(dropdown => {
 			const current = this.plugin.settings.language;
 			for (const lang of LANGUAGES.filter(l => l.bundled || this.plugin.cachedLanguages.has(l.code) || l.code === current)) {
