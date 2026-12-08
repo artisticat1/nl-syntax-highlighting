@@ -4,16 +4,16 @@ import { LANGUAGES, LanguageInfo, NlpLanguage, NlpFn, getNlp, hasNlpInstance, re
 const CDN_BASE = "https://cdn.jsdelivr.net/npm";
 
 // hide the dynamic import from esbuild so it stays a runtime URL import
-const importUrl = (url: string): Promise<any> =>
-	(new Function("u", "return import(u)") as (u: string) => Promise<any>)(url);
+const importUrl = (url: string): Promise<unknown> =>
+	(new Function("u", "return import(u)") as (u: string) => Promise<unknown>)(url);
 
 function requirePack(path: string): NlpFn {
-	const req = (globalThis as any).require;
+	const req = (globalThis as { require?: (p: string) => unknown }).require;
 	if (typeof req !== "function") throw new Error("require() is not available on this platform");
 	const mod = req(path);
-	const fn = typeof mod === "function" ? mod : (mod.default ?? mod);
+	const fn = typeof mod === "function" ? mod : (mod as { default?: unknown }).default;
 	if (typeof fn !== "function") throw new Error("language pack did not export an nlp function");
-	return fn as NlpFn;
+	return fn as unknown as NlpFn;
 }
 
 /**
@@ -63,8 +63,10 @@ export class LanguagePackManager {
 			fn = requirePack(this.absPackPath(lang));
 		} else if (Platform.isMobile) {
 			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file.replace(/\.cjs$/, ".mjs")}`;
-			const mod = await importUrl(url);
-			fn = (typeof mod === "function" ? mod : mod.default) as NlpFn;
+			const mod: unknown = await importUrl(url);
+			const fnRaw = typeof mod === "function" ? mod : (mod as { default?: unknown }).default;
+			if (typeof fnRaw !== "function") throw new Error("language pack did not export an nlp function");
+			fn = fnRaw as unknown as NlpFn;
 		} else {
 			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file}`;
 			const res = await fetch(url);

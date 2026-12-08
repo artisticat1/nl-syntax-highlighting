@@ -1,20 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import nlp from "compromise";
+import CompromiseView from "compromise/types/view/one";
 import deNlp from "de-compromise";
 import esNlp from "es-compromise";
 import frNlp from "fr-compromise";
 import itNlp from "it-compromise";
 import ptNlp from "pt-compromise";
 import jaNlp from "ja-compromise";
-import { getPosSpans, getNlp, hasNlpInstance, registerNlpInstance, LANGUAGES, NlpLanguage } from "../nlp";
+import { getPosSpans, getNlp, hasNlpInstance, registerNlpInstance, LANGUAGES, NlpLanguage, NlpFn } from "../nlp";
 
 interface Span { partOfSpeech: string; start: number; end: number; }
 
 // The original compromise pipeline (pre-multilanguage), used as the parity oracle for English.
 function oldEnSpans(docText: string): Span[] {
 	const doc = nlp(docText);
-	const w: { [k: string]: any } = {};
+	const w: { [k: string]: CompromiseView } = {};
 	w["adjective"] = doc.adjectives();
 	w["noun"] = doc.match("#Noun").not("#Pronoun").not("#Possessive");
 	w["adverb"] = doc.adverbs();
@@ -37,7 +38,7 @@ const catOf = (line: string, spans: Span[], w: string) =>
 
 // Register the language packs from devDependencies, simulating the runtime packs.
 for (const [code, fn] of Object.entries({ de: deNlp, es: esNlp, fr: frNlp, it: itNlp, pt: ptNlp, ja: jaNlp })) {
-	registerNlpInstance(code as NlpLanguage, fn as any);
+	registerNlpInstance(code as NlpLanguage, fn as unknown as NlpFn);
 }
 
 test("registry: 7 languages, only en bundled", () => {
