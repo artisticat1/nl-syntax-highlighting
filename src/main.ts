@@ -1,5 +1,5 @@
 import { Plugin } from 'obsidian';
-import { MultilanguagePosHighlightViewPlugin } from './syntaxHighlight';
+import { MultilanguagePosHighlightViewPlugin, setHighlightPlugin } from './syntaxHighlight';
 import { MultilanguagePosHighlightPluginSettings, DEFAULT_SETTINGS, MultilanguagePosHighlightSettingTab } from './settings';
 import { Extension } from '@codemirror/state';
 
@@ -22,6 +22,7 @@ export default class MultilanguagePosHighlightPlugin extends Plugin {
 	}
 
 	private async initialize() {
+		setHighlightPlugin(this);
 		await this.loadSettings();
 		this.addSettingTab(new MultilanguagePosHighlightSettingTab(this.app, this));
 
@@ -36,6 +37,7 @@ export default class MultilanguagePosHighlightPlugin extends Plugin {
 	}
 
 	onunload() {
+		setHighlightPlugin(null);
 		for (const varName of POS_STYLE_VARS) document.body.style.removeProperty(varName);
 	}
 

@@ -1,7 +1,13 @@
 import { EditorView, ViewUpdate, Decoration, DecorationSet, ViewPlugin } from "@codemirror/view";
-import { App } from "obsidian";
 import { getPosSpans, NlpLanguage } from "./nlp";
 import MultilanguagePosHighlightPlugin from "./main";
+
+// set by the plugin on load; avoids relying on internal app.plugins lookups
+let pluginInstance: MultilanguagePosHighlightPlugin | null = null;
+
+export function setHighlightPlugin(plugin: MultilanguagePosHighlightPlugin | null): void {
+	pluginInstance = plugin;
+}
 
 
 export interface DecorationSpec {
@@ -29,17 +35,14 @@ function getAllDecosByLine(view: EditorView) {
 }
 
 
-interface AppWithPlugins extends App { plugins: { getPlugin(id: string): unknown }; }
-
 function getDecosOnLine(view: EditorView, lineNumber: number) {
 	const widgets: DecorationSpec[] = [];
 
     const line = view.state.doc.line(lineNumber);
     const docText = view.state.sliceDoc(line.from, line.to);
 
-    const app = (window as unknown as { app: AppWithPlugins }).app;
-    const plugin = app.plugins.getPlugin("multilanguage-pos-highlighting") as MultilanguagePosHighlightPlugin | null;
-    if (!plugin) return widgets;
+    const plugin = pluginInstance;
+    if (!plugin || !plugin.settings) return widgets;
 
     // when a CSS class scope is configured, only highlight inside notes carrying that class
     const scope = plugin.settings.classToApplyHighlightingTo.trim();
