@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting, debounce } from 'obsidian';
 import NLSyntaxHighlightPlugin from 'main';
-import { NlpLanguage } from "nlp";
+import { NlpLanguage, LANGUAGES, QUALITY_META, LanguageInfo } from "nlp";
 
 
 export interface NLSyntaxHighlightPluginSettings {
@@ -63,18 +63,52 @@ export class NLSyntaxHighlightSettingTab extends PluginSettingTab {
 					}));
 
 
+		const langStatus = (lang: LanguageInfo): string =>
+			lang.bundled ? "bundled" : (this.plugin.cachedLanguages.has(lang.code) ? "downloaded" : `⬇ ~${lang.sizeKB} KB`);
+
 		new Setting(containerEl)
 		.setName("Language")
-		.setDesc("Language of the text, used for part-of-speech detection. English uses compromise, German uses de-compromise.")
-		.addDropdown(dropdown => dropdown
-			.addOption("en", "English (compromise)")
-			.addOption("de", "Deutsch (de-compromise)")
-			.setValue(this.plugin.settings.language)
-			.onChange(async (value) => {
-				this.plugin.settings.language = value as NlpLanguage;
-				await this.plugin.saveSettings();
-				this.plugin.reloadEditorExtensions();
-			}));
+		.setDesc("Language of the text, used for part-of-speech detection. Indicator shows how mature the language support is: 🟢 stable · 🟡 beta (rule-based, occasional mis-tags — see Words to override below) · 🔴 experimental. Only English is bundled; other languages are downloaded on first use (see Language packs below).")
+		.addDropdown(dropdown => {
+			for (const lang of LANGUAGES) {
+				dropdown.addOption(lang.code, `${QUALITY_META[lang.quality].emoji} ${lang.label} · ${langStatus(lang)}`);
+			}
+			dropdown
+				.setValue(this.plugin.settings.language)
+				.onChange(async (value) => {
+					const code = (LANGUAGES.some(l => l.code === value) ? value : "en") as NlpLanguage;
+					this.plugin.settings.language = code;
+					await this.plugin.saveSettings();
+					await this.plugin.ensureLanguage(code); // downloads the pack on first use
+					this.plugin.reloadEditorExtensions();
+					this.display();
+				});
+		});
+
+		new Setting(containerEl).setName("Language packs").setHeading();
+
+		for (const lang of LANGUAGES.filter(l => !l.bundled)) {
+			const cached = this.plugin.cachedLanguages.has(lang.code);
+			const row = new Setting(containerEl)
+				.setName(`${QUALITY_META[lang.quality].emoji} ${lang.label}`)
+				.setDesc(`${lang.pkg}@${lang.version} · ~${lang.sizeKB} KB · ${cached ? "downloaded — works offline" : "not downloaded — fetched from jsDelivr on first use"}`);
+			if (cached) {
+				row.addButton(btn => btn
+					.setButtonText("Remove")
+					.onClick(async () => {
+						await this.plugin.removeLanguagePack(lang.code);
+						this.display();
+					}));
+			} else {
+				row.addButton(btn => btn
+					.setButtonText("Download")
+					.setCta()
+					.onClick(async () => {
+						await this.plugin.ensureLanguage(lang.code);
+						this.display();
+					}));
+			}
+		}
 
 		new Setting(containerEl).setName("Parts of speech").setHeading();
 

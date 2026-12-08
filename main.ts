@@ -1,7 +1,9 @@
-import { Plugin } from 'obsidian';
+import { Notice, Plugin } from 'obsidian';
 import { NLSyntaxHighlightViewPlugin } from 'syntaxHighlight';
 import { NLSyntaxHighlightPluginSettings, DEFAULT_SETTINGS, NLSyntaxHighlightSettingTab } from 'settings';
 import { Extension } from '@codemirror/state';
+import { LANGUAGES, NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
+import { LanguagePackManager } from 'languagePacks';
 
 
 export default class NLSyntaxHighlightPlugin extends Plugin {
@@ -9,11 +11,22 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 	extensions: Extension[];
 	wordsToOverrideDict: {[word: string]: string};
 	styleEl: Element;
+	packManager: LanguagePackManager;
+	cachedLanguages: Set<NlpLanguage> = new Set();
 
 
 	async onload() {
 		await this.loadSettings();
 		this.addSettingTab(new NLSyntaxHighlightSettingTab(this.app, this));
+
+		// language packs (all languages except bundled English) are cached in the plugin dir
+		const pluginDir = (this.manifest as any).dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+		this.packManager = new LanguagePackManager(this.app, pluginDir);
+		this.cachedLanguages = await this.packManager.scanCached();
+
+		// preload the selected language pack in the background if it is not bundled
+		const selected = getLanguageInfo(this.settings.language);
+		if (selected && !selected.bundled) void this.ensureLanguage(selected.code);
 
 		this.loadWordsToOverrideDict();
 
@@ -97,6 +110,40 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 		});
 
 		this.wordsToOverrideDict = dict;
+	}
+
+	/** Make sure the language pack for `code` is loaded (downloading it on first use). Returns false on failure (English fallback stays active). */
+	async ensureLanguage(code: NlpLanguage): Promise<boolean> {
+		const lang = getLanguageInfo(code);
+		if (!lang) return false;
+		if (lang.bundled) return true;
+		if (hasNlpInstance(code)) { this.cachedLanguages.add(code); return true; }
+
+		if (this.cachedLanguages.has(code)) {
+			// pack is on disk from a previous download — load it without a notice
+			try { await this.packManager.ensureLoaded(lang); return true; }
+			catch { /* fall through and re-download */ }
+		}
+
+		const notice = new Notice(`Downloading ${lang.label} (${lang.pkg}@${lang.version}, ~${lang.sizeKB} KB)…`, 0);
+		try {
+			await this.packManager.ensureLoaded(lang);
+			this.cachedLanguages.add(code);
+			notice.hide();
+			new Notice(`${lang.label} ready.`);
+			return true;
+		} catch (e: any) {
+			notice.hide();
+			new Notice(`Could not download ${lang.label} (${e?.message ?? e}). Falling back to English.`, 8000);
+			return false;
+		}
+	}
+
+	async removeLanguagePack(code: NlpLanguage): Promise<void> {
+		const lang = getLanguageInfo(code);
+		if (!lang || lang.bundled) return;
+		await this.packManager.remove(lang);
+		this.cachedLanguages.delete(code);
 	}
 
 	reloadEditorExtensions() {
