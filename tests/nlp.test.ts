@@ -2,13 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import nlp from "compromise";
 import CompromiseView from "compromise/types/view/one";
-import deNlp from "de-compromise";
-import esNlp from "es-compromise";
-import frNlp from "fr-compromise";
-import itNlp from "it-compromise";
-import ptNlp from "pt-compromise";
-import jaNlp from "ja-compromise";
-import { getPosSpans, getNlp, hasNlpInstance, registerNlpInstance, LANGUAGES, NlpLanguage, NlpFn } from "../nlp";
+import { getPosSpans, getNlp, hasNlpInstance, LANGUAGES } from "../src/nlp";
 
 interface Span { partOfSpeech: string; start: number; end: number; }
 
@@ -36,22 +30,13 @@ const norm = (spans: Span[]) => spans.map(key).sort();
 const catOf = (line: string, spans: Span[], w: string) =>
 	spans.filter(s => line.slice(s.start, s.end) === w).map(s => s.partOfSpeech);
 
-// Register the language packs from devDependencies, simulating the runtime packs.
-for (const [code, fn] of Object.entries({ de: deNlp, es: esNlp, fr: frNlp, it: itNlp, pt: ptNlp, ja: jaNlp })) {
-	registerNlpInstance(code as NlpLanguage, fn as unknown as NlpFn);
-}
-
-test("registry: 7 languages, only en bundled", () => {
+test("registry: all 7 languages bundled", () => {
 	assert.equal(LANGUAGES.length, 7);
-	assert.equal(LANGUAGES.filter(l => l.bundled).length, 1);
-	assert.equal(LANGUAGES.find(l => l.bundled)?.code, "en");
+	for (const lang of LANGUAGES) assert.ok(hasNlpInstance(lang.code));
 });
 
-test("fallback: unloaded language falls back to the English instance", () => {
-	// use a fresh view: "pt" is registered above, so check via a code path instead:
-	// getNlp must always return a function
-	assert.equal(typeof getNlp("de"), "function");
-	assert.ok(hasNlpInstance("de"));
+test("registry: getNlp returns a function for every language", () => {
+	for (const lang of LANGUAGES) assert.equal(typeof getNlp(lang.code), "function");
 });
 
 test("en: spans identical to the original compromise pipeline", () => {
