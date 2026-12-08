@@ -1,13 +1,13 @@
 import { Notice, Plugin } from 'obsidian';
-import { NLSyntaxHighlightViewPlugin } from 'syntaxHighlight';
-import { NLSyntaxHighlightPluginSettings, DEFAULT_SETTINGS, NLSyntaxHighlightSettingTab } from 'settings';
+import { MultilanguagePosHighlightViewPlugin } from 'syntaxHighlight';
+import { MultilanguagePosHighlightPluginSettings, DEFAULT_SETTINGS, MultilanguagePosHighlightSettingTab } from 'settings';
 import { Extension } from '@codemirror/state';
 import { NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
 import { LanguagePackManager } from 'languagePacks';
 
 
-export default class NLSyntaxHighlightPlugin extends Plugin {
-	settings: NLSyntaxHighlightPluginSettings;
+export default class MultilanguagePosHighlightPlugin extends Plugin {
+	settings: MultilanguagePosHighlightPluginSettings;
 	extensions: Extension[];
 	wordsToOverrideDict: {[word: string]: string};
 	styleEl: Element;
@@ -17,7 +17,7 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
-		this.addSettingTab(new NLSyntaxHighlightSettingTab(this.app, this));
+		this.addSettingTab(new MultilanguagePosHighlightSettingTab(this.app, this));
 
 		// language packs (all languages except bundled English) are cached in the plugin dir
 		// manifest.dir is vault-relative, which is exactly what the adapter API expects
@@ -31,7 +31,7 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 
 		this.loadWordsToOverrideDict();
 
-		this.extensions = this.settings.enabled ? [NLSyntaxHighlightViewPlugin.extension] : [];
+		this.extensions = this.settings.enabled ? [MultilanguagePosHighlightViewPlugin.extension] : [];
 		this.registerEditorExtension(this.extensions);
 		
 		this.styleEl = document.head.createEl("style");
@@ -66,7 +66,7 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 
 	updateExtensionEnabled(enabled: boolean) {
 		if (enabled) {
-			this.extensions.push(NLSyntaxHighlightViewPlugin.extension);
+			this.extensions.push(MultilanguagePosHighlightViewPlugin.extension);
 		} else {
 			this.extensions.pop();
 		}
@@ -74,7 +74,7 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 		this.app.workspace.updateOptions(); 
 	}
 
-	convertSettingsToStyle(settings: NLSyntaxHighlightPluginSettings) {
+	convertSettingsToStyle(settings: MultilanguagePosHighlightPluginSettings) {
 		let style = "";
 
 		const partsOfSpeech = ["adjective", "noun", "adverb", "verb", "conjunction"];
@@ -152,7 +152,7 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 		if (this.settings.enabled) {
 			this.extensions.pop();
 			this.app.workspace.updateOptions();
-			this.extensions.push(NLSyntaxHighlightViewPlugin.extension);
+			this.extensions.push(MultilanguagePosHighlightViewPlugin.extension);
 		}
 		this.app.workspace.updateOptions();
 	}

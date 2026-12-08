@@ -1,9 +1,9 @@
 import { App, PluginSettingTab, Setting, debounce } from 'obsidian';
-import NLSyntaxHighlightPlugin from 'main';
+import MultilanguagePosHighlightPlugin from 'main';
 import { NlpLanguage, LANGUAGES, QUALITY_META } from "nlp";
 
 
-export interface NLSyntaxHighlightPluginSettings {
+export interface MultilanguagePosHighlightPluginSettings {
 	adjectiveEnabled: boolean,
 	adjectiveColor: string,
 	nounEnabled: boolean,
@@ -20,7 +20,7 @@ export interface NLSyntaxHighlightPluginSettings {
 	language: NlpLanguage,
 }
 
-export const DEFAULT_SETTINGS: NLSyntaxHighlightPluginSettings = {
+export const DEFAULT_SETTINGS: MultilanguagePosHighlightPluginSettings = {
 	adjectiveEnabled: true,
 	adjectiveColor: "#b97a0a",
 	nounEnabled: true,
@@ -38,10 +38,10 @@ export const DEFAULT_SETTINGS: NLSyntaxHighlightPluginSettings = {
 }
 
 
-export class NLSyntaxHighlightSettingTab extends PluginSettingTab {
-	plugin: NLSyntaxHighlightPlugin;
+export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
+	plugin: MultilanguagePosHighlightPlugin;
 
-	constructor(app: App, plugin: NLSyntaxHighlightPlugin) {
+	constructor(app: App, plugin: MultilanguagePosHighlightPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
