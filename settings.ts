@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting, debounce } from 'obsidian';
 import NLSyntaxHighlightPlugin from 'main';
-import { NlpLanguage } from "nlp";
+import { NlpLanguage, LANGUAGES, QUALITY_META } from "nlp";
 
 
 export interface NLSyntaxHighlightPluginSettings {
@@ -65,16 +65,19 @@ export class NLSyntaxHighlightSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 		.setName("Language")
-		.setDesc("Language of the text, used for part-of-speech detection. English uses compromise, German uses de-compromise.")
-		.addDropdown(dropdown => dropdown
-			.addOption("en", "English (compromise)")
-			.addOption("de", "Deutsch (de-compromise)")
-			.setValue(this.plugin.settings.language)
-			.onChange(async (value) => {
-				this.plugin.settings.language = value as NlpLanguage;
-				await this.plugin.saveSettings();
-				this.plugin.reloadEditorExtensions();
-			}));
+		.setDesc("Language of the text, used for part-of-speech detection. Indicator shows how mature the language support is: 🟢 stable · 🟡 beta (rule-based, occasional mis-tags — see Words to override below) · 🔴 experimental.")
+		.addDropdown(dropdown => {
+			for (const lang of LANGUAGES) {
+				dropdown.addOption(lang.code, `${QUALITY_META[lang.quality].emoji} ${lang.label}`);
+			}
+			dropdown
+				.setValue(this.plugin.settings.language)
+				.onChange(async (value) => {
+					this.plugin.settings.language = (LANGUAGES.some(l => l.code === value) ? value : "en") as NlpLanguage;
+					await this.plugin.saveSettings();
+					this.plugin.reloadEditorExtensions();
+				});
+		});
 
 		new Setting(containerEl).setName("Parts of speech").setHeading();
 

@@ -1,7 +1,32 @@
 import enNlp from "compromise";
 import deNlp from "de-compromise";
+import jaNlp from "ja-compromise";
 
-export type NlpLanguage = "en" | "de";
+export type NlpLanguage = "en" | "de" | "ja";
+
+export type LanguageQuality = "stable" | "beta" | "experimental";
+
+export interface LanguageInfo {
+	code: NlpLanguage;
+	label: string;
+	quality: LanguageQuality;
+}
+
+export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: string }> = {
+	stable: { emoji: "🟢", label: "stable" },
+	beta: { emoji: "🟡", label: "beta" },
+	experimental: { emoji: "🔴", label: "experimental" },
+};
+
+// Quality reflects how mature the underlying NLP library is:
+// - en: compromise 14.x, actively maintained, battle-tested
+// - de/ja: 0.x rule-based forks of compromise; work well but occasionally mis-tag
+//   (the "Words to override" setting exists for those cases)
+export const LANGUAGES: LanguageInfo[] = [
+	{ code: "en", label: "English (compromise)", quality: "stable" },
+	{ code: "de", label: "Deutsch (de-compromise)", quality: "beta" },
+	{ code: "ja", label: "日本語 (ja-compromise)", quality: "beta" },
+];
 
 export interface PosSpan {
 	partOfSpeech: string;
@@ -22,12 +47,18 @@ interface DocLike {
 
 type NlpFn = (text: string) => DocLike;
 
+const nlpRegistry: Record<NlpLanguage, unknown> = {
+	en: enNlp,
+	de: deNlp,
+	ja: jaNlp,
+};
+
 const nlpInstances: Partial<Record<NlpLanguage, NlpFn>> = {};
 
 export function getNlp(language: NlpLanguage): NlpFn {
 	let nlp = nlpInstances[language];
 	if (!nlp) {
-		nlp = (language === "de" ? deNlp : enNlp) as unknown as NlpFn;
+		nlp = (nlpRegistry[language] ?? enNlp) as unknown as NlpFn;
 		nlpInstances[language] = nlp;
 	}
 	return nlp;
@@ -35,7 +66,7 @@ export function getNlp(language: NlpLanguage): NlpFn {
 
 function categoryForTags(tags: string[]): string | null {
 	const has = (tag: string) => tags.indexOf(tag) !== -1;
-	if (has("Adjective")) return "adjective";
+	if (has("Adjective") || has("IAdjective")) return "adjective"; // IAdjective: Japanese i-adjectives
 	if (has("Noun") && !has("Pronoun") && !has("Possessive") && !has("Determiner")) return "noun";
 	if (has("Adverb")) return "adverb";
 	if (has("Verb")) return "verb";
