@@ -23,14 +23,21 @@ function requirePack(path: string): NlpFn {
  * Mobile:  no require() available -> import the .mjs build directly from the CDN.
  */
 export class LanguagePackManager {
-	constructor(private app: App, private pluginDir: string) {}
+	constructor(private app: App, private pluginDir: string, private pluginDirAbs: string = pluginDir) {}
 
+	/** vault-relative langs dir — for adapter.exists/mkdir/writeBinary/remove */
 	langsDir(): string {
 		return normalizePath(`${this.pluginDir}/langs`);
 	}
 
+	/** vault-relative pack path — for adapter operations */
 	packPath(lang: LanguageInfo): string {
 		return normalizePath(`${this.langsDir()}/${lang.pkg}@${lang.version}.cjs`);
+	}
+
+	/** absolute pack path — require() resolves relative paths against the wrong base, so it needs this */
+	absPackPath(lang: LanguageInfo): string {
+		return normalizePath(`${this.pluginDirAbs}/langs/${lang.pkg}@${lang.version}.cjs`);
 	}
 
 	async isCached(lang: LanguageInfo): Promise<boolean> {
@@ -53,7 +60,7 @@ export class LanguagePackManager {
 		let fn: NlpFn;
 
 		if (await this.app.vault.adapter.exists(path)) {
-			fn = requirePack(path);
+			fn = requirePack(this.absPackPath(lang));
 		} else if (Platform.isMobile) {
 			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file.replace(/\.cjs$/, ".mjs")}`;
 			const mod = await importUrl(url);
@@ -66,7 +73,7 @@ export class LanguagePackManager {
 			if (!(await this.app.vault.adapter.exists(this.langsDir())))
 				await this.app.vault.adapter.mkdir(this.langsDir());
 			await this.app.vault.adapter.writeBinary(path, buf);
-			fn = requirePack(path);
+			fn = requirePack(this.absPackPath(lang));
 		}
 
 		registerNlpInstance(lang.code, fn);
