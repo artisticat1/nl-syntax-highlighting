@@ -1,4 +1,4 @@
-# Natural Language Syntax Highlighting
+# Multilanguage Syntax Highlighter
 
 A plugin for [Obsidian.md](https://obsidian.md/) that highlights adjectives, nouns, adverbs, verbs, and conjunctions in the editor. Inspired by iA Writer.
 
@@ -12,7 +12,7 @@ Only English is bundled in `main.js` (~550 KB). The other language packs are dow
 
 ![screenshot 2](img/screenshot_2.png)
 
-The highlighting can be toggled on or off at any time via the command **Natural Language Syntax Highlighting: Toggle on/off** in the Command palette.
+The highlighting can be toggled on or off at any time via the command **Multilanguage Syntax Highlighter: Toggle on/off** in the Command palette.
 
 Multilanguage support includes:
 - 🟢 English ([compromise](https://github.com/spencermountain/compromise))
