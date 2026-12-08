@@ -1,11 +1,7 @@
-import { App, Platform, normalizePath } from "obsidian";
+import { App, Platform, normalizePath, requestUrl } from "obsidian";
 import { LANGUAGES, LanguageInfo, NlpLanguage, NlpFn, getNlp, hasNlpInstance, registerNlpInstance } from "nlp";
 
 const CDN_BASE = "https://cdn.jsdelivr.net/npm";
-
-// hide the dynamic import from esbuild so it stays a runtime URL import
-const importUrl = (url: string): Promise<unknown> =>
-	(new Function("u", "return import(u)") as (u: string) => Promise<unknown>)(url);
 
 function unwrapNlpFn(mod: unknown): NlpFn {
 	const fn = typeof mod === "function" ? mod : (mod as { default?: unknown }).default;
@@ -14,22 +10,21 @@ function unwrapNlpFn(mod: unknown): NlpFn {
 }
 
 /**
- * Loads a self-contained CJS pack through the vault adapter and evaluates it in a
- * minimal module wrapper. We deliberately do NOT use require(): in the Electron
- * renderer it resolves paths against the wrong base (renderer_init), so absolute
- * pack paths reported "Cannot find module" even though the file existed in the vault.
- * The published builds have no external require() calls, so the wrapper is safe.
+ * Loads a self-contained ESM pack through the vault adapter and imports it via a
+ * blob URL. We deliberately do NOT use require(): in the Electron renderer it
+ * resolves paths against the wrong base (renderer_init), so absolute pack paths
+ * reported "Cannot find module" even though the file existed in the vault.
  */
 async function loadPackFromDisk(app: App, relPath: string): Promise<NlpFn> {
 	try {
 		const buf = await app.vault.adapter.readBinary(relPath);
 		const code = new TextDecoder().decode(buf);
-		const module = { exports: {} as unknown };
-		const wrapper = new Function("module", "exports", "require", code);
-		wrapper(module, module.exports, (p: string) => {
-			throw new Error(`language pack must be self-contained (tried to require "${p}")`);
-		});
-		return unwrapNlpFn(module.exports);
+		const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+		try {
+			return unwrapNlpFn(await import(blobUrl));
+		} finally {
+			URL.revokeObjectURL(blobUrl);
+		}
 	} catch (e) {
 		const msg = e instanceof Error ? e.message : String(e);
 		throw new Error(`loading pack ${relPath}: ${msg}`);
@@ -39,7 +34,7 @@ async function loadPackFromDisk(app: App, relPath: string): Promise<NlpFn> {
 /**
  * Downloads language packs (compromise forks) on first use and caches them in
  * `<pluginDir>/langs/` (vault-relative), so they work offline afterwards.
- * Desktop: fetch the pinned .cjs build from jsDelivr, write it via the adapter, load it from disk.
+ * Desktop: download the pinned .mjs build from jsDelivr via requestUrl, write it via the adapter, load it from disk.
  * Mobile:  no reliable fs access -> import the .mjs build directly from the CDN.
  */
 export class LanguagePackManager {
@@ -51,7 +46,7 @@ export class LanguagePackManager {
 	}
 
 	packPath(lang: LanguageInfo): string {
-		return normalizePath(`${this.langsDir()}/${lang.pkg}@${lang.version}.cjs`);
+		return normalizePath(`${this.langsDir()}/${lang.pkg}@${lang.version}.mjs`);
 	}
 
 	async isCached(lang: LanguageInfo): Promise<boolean> {
@@ -77,12 +72,11 @@ export class LanguagePackManager {
 			fn = await loadPackFromDisk(this.app, path);
 		} else if (Platform.isMobile) {
 			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file.replace(/\.cjs$/, ".mjs")}`;
-			fn = unwrapNlpFn(await importUrl(url));
+			fn = unwrapNlpFn(await import(url));
 		} else {
-			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file}`;
-			const res = await fetch(url);
-			if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-			const buf = await res.arrayBuffer();
+			const url = `${CDN_BASE}/${lang.pkg}@${lang.version}/${lang.file.replace(/\.cjs$/, ".mjs")}`;
+			const res = await requestUrl({ url });
+			const buf = res.arrayBuffer;
 			if (!(await this.app.vault.adapter.exists(this.langsDir())))
 				await this.app.vault.adapter.mkdir(this.langsDir());
 			await this.app.vault.adapter.writeBinary(path, buf);

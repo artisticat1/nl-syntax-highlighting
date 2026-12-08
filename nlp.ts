@@ -16,7 +16,7 @@ export interface LanguageInfo {
 	/** npm package used for the runtime download, pinned to `version` */
 	pkg: string;
 	version: string;
-	/** file inside the npm package: .cjs for desktop (require), .mjs for mobile (import) */
+	/** file inside the npm package; the .mjs build is used at runtime (see languagePacks.ts) */
 	file: string;
 	/** approximate download size in KB, shown in the settings UI */
 	sizeKB: number;
@@ -83,7 +83,8 @@ export function hasNlpInstance(code: NlpLanguage): boolean {
 
 export function getNlp(language: NlpLanguage): NlpFn {
 	// fall back to English if the selected language pack is not loaded (yet)
-	return nlpInstances[language] ?? nlpInstances.en as NlpFn;
+	const fallback: NlpFn = enNlp as unknown as NlpFn;
+	return nlpInstances[language] ?? nlpInstances.en ?? fallback;
 }
 
 function categoryForTags(tags: string[]): string | null {
