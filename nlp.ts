@@ -6,6 +6,9 @@ export type LanguageQuality = "stable" | "beta" | "experimental";
 
 export interface LanguageInfo {
 	code: NlpLanguage;
+	/** short native name, used in the settings dropdown */
+	name: string;
+	/** longer label with library name, used in notices/README */
 	label: string;
 	quality: LanguageQuality;
 	/** true = shipped inside main.js; false = downloaded on first use (see languagePacks.ts) */
@@ -32,13 +35,13 @@ export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: strin
 // - pt: 0.1.0, earliest-stage fork
 // NOTE: keep `version` in sync with devDependencies in package.json (used by the test suite)
 export const LANGUAGES: LanguageInfo[] = [
-	{ code: "en", label: "English (compromise)", quality: "stable", bundled: true, pkg: "compromise", version: "14.8.1", file: "builds/compromise.cjs", sizeKB: 0 },
-	{ code: "de", label: "Deutsch (de-compromise)", quality: "beta", bundled: false, pkg: "de-compromise", version: "0.1.2", file: "builds/de-compromise.cjs", sizeKB: 526 },
-	{ code: "es", label: "Español (es-compromise)", quality: "beta", bundled: false, pkg: "es-compromise", version: "0.4.0", file: "builds/es-compromise.cjs", sizeKB: 626 },
-	{ code: "fr", label: "Français (fr-compromise)", quality: "beta", bundled: false, pkg: "fr-compromise", version: "0.4.0", file: "builds/fr-compromise.cjs", sizeKB: 597 },
-	{ code: "it", label: "Italiano (it-compromise)", quality: "beta", bundled: false, pkg: "it-compromise", version: "0.4.0", file: "builds/it-compromise.cjs", sizeKB: 746 },
-	{ code: "pt", label: "Português (pt-compromise)", quality: "experimental", bundled: false, pkg: "pt-compromise", version: "0.1.0", file: "builds/pt-compromise.cjs", sizeKB: 638 },
-	{ code: "ja", label: "日本語 (ja-compromise)", quality: "beta", bundled: false, pkg: "ja-compromise", version: "0.3.0", file: "builds/ja-compromise.cjs", sizeKB: 569 },
+	{ code: "en", name: "English", label: "English (compromise)", quality: "stable", bundled: true, pkg: "compromise", version: "14.8.1", file: "builds/compromise.cjs", sizeKB: 0 },
+	{ code: "de", name: "Deutsch", label: "Deutsch (de-compromise)", quality: "beta", bundled: false, pkg: "de-compromise", version: "0.1.2", file: "builds/de-compromise.cjs", sizeKB: 526 },
+	{ code: "es", name: "Español", label: "Español (es-compromise)", quality: "beta", bundled: false, pkg: "es-compromise", version: "0.4.0", file: "builds/es-compromise.cjs", sizeKB: 626 },
+	{ code: "fr", name: "Français", label: "Français (fr-compromise)", quality: "beta", bundled: false, pkg: "fr-compromise", version: "0.4.0", file: "builds/fr-compromise.cjs", sizeKB: 597 },
+	{ code: "it", name: "Italiano", label: "Italiano (it-compromise)", quality: "beta", bundled: false, pkg: "it-compromise", version: "0.4.0", file: "builds/it-compromise.cjs", sizeKB: 746 },
+	{ code: "pt", name: "Português", label: "Português (pt-compromise)", quality: "experimental", bundled: false, pkg: "pt-compromise", version: "0.1.0", file: "builds/pt-compromise.cjs", sizeKB: 638 },
+	{ code: "ja", name: "日本語", label: "日本語 (ja-compromise)", quality: "beta", bundled: false, pkg: "ja-compromise", version: "0.3.0", file: "builds/ja-compromise.cjs", sizeKB: 569 },
 ];
 
 export function getLanguageInfo(code: NlpLanguage): LanguageInfo | undefined {
