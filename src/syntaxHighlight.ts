@@ -5,8 +5,16 @@ import MultilanguagePosHighlightPlugin from "./main";
 // set by the plugin on load; avoids relying on internal app.plugins lookups
 let pluginInstance: MultilanguagePosHighlightPlugin | null = null;
 
+// bumped whenever settings that affect decorations change (language, overrides);
+// the view plugin regenerates all decorations when it sees a new version
+let highlightVersion = 0;
+
 export function setHighlightPlugin(plugin: MultilanguagePosHighlightPlugin | null): void {
 	pluginInstance = plugin;
+}
+
+export function bumpHighlightVersion(): void {
+	highlightVersion++;
 }
 
 
@@ -94,14 +102,17 @@ function decosByLineToDecorationSet(view: EditorView, decorationsByLine: {[lineN
 export const MultilanguagePosHighlightViewPlugin = ViewPlugin.fromClass(class {
     decorations: DecorationSet;
     decorationsByLine: {[lineNumber: number]: DecorationSpec[]};
+    private lastVersion: number;
 
     constructor(view: EditorView) {
+        this.lastVersion = highlightVersion;
         this.decorationsByLine = getAllDecosByLine(view);
         this.decorations = decosByLineToDecorationSet(view, this.decorationsByLine);
     }
 
     update(update: ViewUpdate) {
-        let shouldRegenerateAllDecorations = false;
+        let shouldRegenerateAllDecorations = highlightVersion !== this.lastVersion;
+        this.lastVersion = highlightVersion;
 
         if (update.docChanged) {
             // Performance:
