@@ -2,7 +2,7 @@ import { Notice, Plugin, normalizePath } from 'obsidian';
 import { NLSyntaxHighlightViewPlugin } from 'syntaxHighlight';
 import { NLSyntaxHighlightPluginSettings, DEFAULT_SETTINGS, NLSyntaxHighlightSettingTab } from 'settings';
 import { Extension } from '@codemirror/state';
-import { LANGUAGES, NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
+import { NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
 import { LanguagePackManager } from 'languagePacks';
 
 
@@ -22,9 +22,9 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 		// language packs (all languages except bundled English) are cached in the plugin dir
 		// manifest.dir is relative to the vault root; the adapter API wants vault-relative
 		// paths, but require() needs an absolute path -> compute both.
-		const pluginDirRel = (this.manifest as any).dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
-		const adapterAny = this.app.vault.adapter as any;
-		const basePath: string = adapterAny.getBasePath ? adapterAny.getBasePath() : (adapterAny.basePath ?? "");
+		const pluginDirRel = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+		const adapterAny = this.app.vault.adapter as unknown as { getBasePath?: () => string; basePath?: string };
+		const basePath: string = typeof adapterAny.getBasePath === "function" ? adapterAny.getBasePath() : (adapterAny.basePath ?? "");
 		const pluginDirAbs = basePath ? normalizePath(`${basePath}/${pluginDirRel}`) : pluginDirRel;
 		this.packManager = new LanguagePackManager(this.app, pluginDirRel, pluginDirAbs);
 		this.cachedLanguages = await this.packManager.scanCached();
@@ -137,9 +137,10 @@ export default class NLSyntaxHighlightPlugin extends Plugin {
 			notice.hide();
 			new Notice(`${lang.label} ready.`);
 			return true;
-		} catch (e: any) {
+		} catch (e) {
 			notice.hide();
-			new Notice(`Could not download ${lang.label} (${e?.message ?? e}). Falling back to English.`, 8000);
+			const msg = e instanceof Error ? e.message : String(e);
+			new Notice(`Could not download ${lang.label} (${msg}). Falling back to English.`, 8000);
 			return false;
 		}
 	}
