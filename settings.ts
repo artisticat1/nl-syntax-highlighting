@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, debounce } from 'obsidian';
+import { App, PluginSettingTab, Setting, SettingDefinitionItem, debounce } from 'obsidian';
 import MultilanguagePosHighlightPlugin from 'main';
 import { NlpLanguage, LANGUAGES, QUALITY_META } from "nlp";
 
@@ -65,10 +65,10 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 		.setName("Language")
-		.setDesc("Language used for part-of-speech detection. 🟢 stable, 🟡 beta, 🔴 experimental. Download languages under 'Language packs'.")
+		.setDesc("Language used for part-of-speech detection. 🟢 stable, 🟡 beta, 🔴 experimental.")
 		.addDropdown(dropdown => {
 			const current = this.plugin.settings.language;
-			for (const lang of LANGUAGES.filter(l => l.bundled || this.plugin.cachedLanguages.has(l.code) || l.code === current)) {
+			for (const lang of LANGUAGES) {
 				dropdown.addOption(lang.code, `${QUALITY_META[lang.quality].emoji} ${lang.name}`);
 			}
 			dropdown
@@ -77,7 +77,6 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 					const code = (LANGUAGES.some(l => l.code === value) ? value : "en") as NlpLanguage;
 					this.plugin.settings.language = code;
 					await this.plugin.saveSettings();
-					await this.plugin.ensureLanguage(code); // loads the cached pack (no-op if already loaded)
 					this.plugin.reloadEditorExtensions();
 					this.display();
 				});
@@ -252,29 +251,61 @@ cloud: noun`)
 				this.plugin.reloadStyle();
 			}));
 
+	}
 
-		new Setting(containerEl).setName("Language packs").setHeading();
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const languageOptions: Record<string, string> = {};
+		for (const lang of LANGUAGES) languageOptions[lang.code] = `${QUALITY_META[lang.quality].emoji} ${lang.name}`;
 
-		for (const lang of LANGUAGES.filter(l => !l.bundled)) {
-			const cached = this.plugin.cachedLanguages.has(lang.code);
-			const row = new Setting(containerEl)
-				.setName(`${QUALITY_META[lang.quality].emoji} ${lang.name}`);
-			if (cached) {
-				row.addButton(btn => btn
-					.setButtonText("Remove")
-					.onClick(async () => {
-						await this.plugin.removeLanguagePack(lang.code);
-						this.display();
-					}));
-			} else {
-				row.addButton(btn => btn
-					.setButtonText("Download")
-					.setCta()
-					.onClick(async () => {
-						await this.plugin.ensureLanguage(lang.code);
-						this.display(); // the language now appears in the Language dropdown
-					}));
-			}
-		}
+		const partsOfSpeech: [string, string][] = [
+			["adjective", "Adjectives"],
+			["noun", "Nouns"],
+			["adverb", "Adverbs"],
+			["verb", "Verbs"],
+			["conjunction", "Conjunctions"],
+		];
+
+		return [
+			{
+				name: "Enabled",
+				desc: "Toggle the highlighting on or off",
+				control: { type: "toggle", key: "enabled", defaultValue: DEFAULT_SETTINGS.enabled },
+			},
+			{
+				name: "Language",
+				desc: "Language used for part-of-speech detection",
+				control: { type: "dropdown", key: "language", defaultValue: DEFAULT_SETTINGS.language, options: languageOptions },
+			},
+			{
+				type: "group",
+				heading: "Parts of speech",
+				items: partsOfSpeech.flatMap(([pos, label]) => [
+					{
+						name: label,
+						control: { type: "toggle", key: `${pos}Enabled`, defaultValue: DEFAULT_SETTINGS[`${pos}Enabled` as keyof MultilanguagePosHighlightPluginSettings] as boolean },
+					},
+					{
+						name: `${label} color`,
+						control: { type: "color", key: `${pos}Color` },
+					},
+				]),
+			},
+			{
+				type: "group",
+				heading: "Misc",
+				items: [
+					{
+						name: "Words to override",
+						desc: "Override the classification of words, one per line, in the format word: part-of-speech (e.g. snowy: adjective)",
+						control: { type: "textarea", key: "wordsToOverride", placeholder: "snowy: adjective\ncloud: noun" },
+					},
+					{
+						name: "CSS class to apply syntax highlighting to",
+						desc: "If specified, the syntax highlighting will only be applied to notes with the \"cssclass\" property in their YAML equal to the specified value",
+						control: { type: "text", key: "classToApplyHighlightingTo" },
+					},
+				],
+			},
+		];
 	}
 }

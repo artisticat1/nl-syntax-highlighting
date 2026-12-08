@@ -41,17 +41,13 @@ for (const [code, fn] of Object.entries({ de: deNlp, es: esNlp, fr: frNlp, it: i
 	registerNlpInstance(code as NlpLanguage, fn as unknown as NlpFn);
 }
 
-test("registry: 7 languages, only en bundled", () => {
+test("registry: all 7 languages bundled", () => {
 	assert.equal(LANGUAGES.length, 7);
-	assert.equal(LANGUAGES.filter(l => l.bundled).length, 1);
-	assert.equal(LANGUAGES.find(l => l.bundled)?.code, "en");
+	for (const lang of LANGUAGES) assert.ok(hasNlpInstance(lang.code));
 });
 
-test("fallback: unloaded language falls back to the English instance", () => {
-	// use a fresh view: "pt" is registered above, so check via a code path instead:
-	// getNlp must always return a function
-	assert.equal(typeof getNlp("de"), "function");
-	assert.ok(hasNlpInstance("de"));
+test("registry: getNlp returns a function for every language", () => {
+	for (const lang of LANGUAGES) assert.equal(typeof getNlp(lang.code), "function");
 });
 
 test("en: spans identical to the original compromise pipeline", () => {
