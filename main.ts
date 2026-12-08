@@ -2,7 +2,7 @@ import { Notice, Plugin, normalizePath } from 'obsidian';
 import { NLSyntaxHighlightViewPlugin } from 'syntaxHighlight';
 import { NLSyntaxHighlightPluginSettings, DEFAULT_SETTINGS, NLSyntaxHighlightSettingTab } from 'settings';
 import { Extension } from '@codemirror/state';
-import { LANGUAGES, NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
+import { NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
 import { LanguagePackManager } from 'languagePacks';
 
 
