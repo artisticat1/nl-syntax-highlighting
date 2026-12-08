@@ -258,8 +258,7 @@ cloud: noun`)
 		for (const lang of LANGUAGES.filter(l => !l.bundled)) {
 			const cached = this.plugin.cachedLanguages.has(lang.code);
 			const row = new Setting(containerEl)
-				.setName(`${QUALITY_META[lang.quality].emoji} ${lang.name}`)
-				.setDesc(`${lang.pkg}@${lang.version} · ~${lang.sizeKB} KB · ${cached ? "downloaded" : "not downloaded"}`);
+				.setName(`${QUALITY_META[lang.quality].emoji} ${lang.name}`);
 			if (cached) {
 				row.addButton(btn => btn
 					.setButtonText("Remove")
