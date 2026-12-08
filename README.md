@@ -1,6 +1,6 @@
 # Multilanguage Part-of-Speech Highlighter
 
-A plugin for [Obsidian.md](https://obsidian.md/) that highlights adjectives, nouns, adverbs, verbs, and conjunctions in the editor. Inspired by iA Writer.
+A plugin for [Obsidian.md](https://obsidian.md/) that highlights adjectives, nouns, adverbs, verbs, and conjunctions in the editor. Inspired by iA Writer. Forked from [artisticat1/nl-syntax-highlighting](https://github.com/artisticat1/nl-syntax-highlighting).
 
 ![screenshot 1](img/screenshot_1.png)
 
