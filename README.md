@@ -6,16 +6,20 @@ A plugin for [Obsidian.md](https://obsidian.md/) that highlights adjectives, nou
 
 Colours can be customised in the plugin settings.
 
-The language of the text can be selected in the plugin settings under **Language**: English is processed with [compromise](https://github.com/spencermountain/compromise), German with [de-compromise](https://github.com/nlp-compromise/de-compromise), and Japanese with [ja-compromise](https://github.com/nlp-compromise/ja-compromise). Each language is marked with a maturity indicator: 🟢 stable, 🟡 beta, 🔴 experimental.
+The language of the text can be selected in the plugin settings under **Language**. Each language is processed with a fork of [compromise](https://github.com/spencermountain/compromise) and marked with a maturity indicator: 🟢 stable, 🟡 beta, 🔴 experimental.
 
 ![screenshot 2](img/screenshot_2.png)
 
 The highlighting can be toggled on or off at any time via the command **Natural Language Syntax Highlighting: Toggle on/off** in the Command palette.
 
 Multilanguage support includes:
-- 🟢 English
-- 🟡 German (beta)
-- 🟡 Japanese (beta)
+- 🟢 English ([compromise](https://github.com/spencermountain/compromise))
+- 🟡 German ([de-compromise](https://github.com/nlp-compromise/de-compromise))
+- 🟡 Spanish ([es-compromise](https://github.com/nlp-compromise/es-compromise))
+- 🟡 French ([fr-compromise](https://github.com/nlp-compromise/fr-compromise))
+- 🟡 Italian ([it-compromise](https://github.com/nlp-compromise/it-compromise))
+- 🔴 Portuguese ([pt-compromise](https://github.com/nlp-compromise/pt-compromise))
+- 🟡 Japanese ([ja-compromise](https://github.com/nlp-compromise/ja-compromise))
 
 ## Contributing
 
@@ -23,4 +27,4 @@ Any contributions and PRs are welcome.
 
 ## Acknowledgements
 
-This plugin uses the [compromise](https://github.com/spencermountain/compromise) natural language processing library to detect parts of speech in English, [de-compromise](https://github.com/nlp-compromise/de-compromise) for German, and [ja-compromise](https://github.com/nlp-compromise/ja-compromise) for Japanese.
+This plugin uses [compromise](https://github.com/spencermountain/compromise) and its language forks ([de](https://github.com/nlp-compromise/de-compromise), [es](https://github.com/nlp-compromise/es-compromise), [fr](https://github.com/nlp-compromise/fr-compromise), [it](https://github.com/nlp-compromise/it-compromise), [pt](https://github.com/nlp-compromise/pt-compromise), [ja](https://github.com/nlp-compromise/ja-compromise)) to detect parts of speech.
