@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-multilanguage-pos-highlighter",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Highlight adjectives, nouns, adverbs, verbs, and conjunctions in the editor",
 	"main": "main.js",
 	"scripts": {
@@ -20,7 +20,6 @@
 		"eslint": "^8.57.0",
 		"@codemirror/state": "^6.0.0",
 		"@codemirror/view": "^6.0.0",
-		"builtin-modules": "3.3.0",
 		"esbuild": "0.14.47",
 		"obsidian": "latest",
 		"tslib": "2.4.0",

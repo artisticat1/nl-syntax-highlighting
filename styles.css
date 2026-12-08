@@ -1,19 +1,21 @@
-/* .adjective {
-    color: #b97a0a;
+/* Colors are set at runtime as CSS variables on document.body (see reloadStyle in main.ts).
+   When a variable is unset (part of speech disabled), the fallback keeps the inherited color. */
+.adjective {
+	color: var(--pos-adjective-color, inherit);
 }
 
 .noun {
-    color: #ce4924;
+	color: var(--pos-noun-color, inherit);
 }
 
 .adverb {
-    color: #c333a7;
+	color: var(--pos-adverb-color, inherit);
 }
 
 .verb {
-    color: #177eB8;
+	color: var(--pos-verb-color, inherit);
 }
 
 .conjunction {
-    color: #01934e;
-} */
+	color: var(--pos-conjunction-color, inherit);
+}

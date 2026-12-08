@@ -6,16 +6,27 @@ import { NlpLanguage, getLanguageInfo, hasNlpInstance } from 'nlp';
 import { LanguagePackManager } from 'languagePacks';
 
 
+const POS_STYLE_VARS = [
+	"--pos-adjective-color",
+	"--pos-noun-color",
+	"--pos-adverb-color",
+	"--pos-verb-color",
+	"--pos-conjunction-color",
+] as const;
+
 export default class MultilanguagePosHighlightPlugin extends Plugin {
 	settings: MultilanguagePosHighlightPluginSettings;
 	extensions: Extension[];
 	wordsToOverrideDict: {[word: string]: string};
-	styleEl: Element;
 	packManager: LanguagePackManager;
 	cachedLanguages: Set<NlpLanguage> = new Set();
 
 
-	async onload() {
+	onload() {
+		void this.initialize();
+	}
+
+	private async initialize() {
 		await this.loadSettings();
 		this.addSettingTab(new MultilanguagePosHighlightSettingTab(this.app, this));
 
@@ -34,18 +45,17 @@ export default class MultilanguagePosHighlightPlugin extends Plugin {
 		this.extensions = this.settings.enabled ? [MultilanguagePosHighlightViewPlugin.extension] : [];
 		this.registerEditorExtension(this.extensions);
 		
-		this.styleEl = document.head.createEl("style");
 		this.reloadStyle();
 
 		this.addCommands();
 	}
 
 	onunload() {
-		this.styleEl.remove();
+		for (const varName of POS_STYLE_VARS) document.body.style.removeProperty(varName);
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MultilanguagePosHighlightPluginSettings>);
 	}
 
 	async saveSettings() {
@@ -74,29 +84,15 @@ export default class MultilanguagePosHighlightPlugin extends Plugin {
 		this.app.workspace.updateOptions(); 
 	}
 
-	convertSettingsToStyle(settings: MultilanguagePosHighlightPluginSettings) {
-		let style = "";
-
-		const partsOfSpeech = ["adjective", "noun", "adverb", "verb", "conjunction"];
-		const enabled = [settings.adjectiveEnabled, settings.nounEnabled, settings.adverbEnabled, settings.verbEnabled, settings.conjunctionEnabled];
-		const colors = [settings.adjectiveColor, settings.nounColor, settings.adverbColor, settings.verbColor, settings.conjunctionColor];
-
-		for (let i = 0; i < partsOfSpeech.length; i++) {
-			if (enabled[i]) {
-				if (settings.classToApplyHighlightingTo.length > 0) {
-					style = style.concat(`.${settings.classToApplyHighlightingTo} .${partsOfSpeech[i]} { color: ${colors[i]} }\n`);
-				}
-				else {
-					style = style.concat(`.${partsOfSpeech[i]} { color: ${colors[i]} }\n`);
-				}
-			}
-		}
-
-		return style;
-	}
-
 	reloadStyle() {
-		this.styleEl.textContent = this.convertSettingsToStyle(this.settings);
+		const style = document.body.style;
+		const enabled = [this.settings.adjectiveEnabled, this.settings.nounEnabled, this.settings.adverbEnabled, this.settings.verbEnabled, this.settings.conjunctionEnabled];
+		const colors = [this.settings.adjectiveColor, this.settings.nounColor, this.settings.adverbColor, this.settings.verbColor, this.settings.conjunctionColor];
+
+		for (let i = 0; i < POS_STYLE_VARS.length; i++) {
+			if (enabled[i]) style.setProperty(POS_STYLE_VARS[i], colors[i]);
+			else style.removeProperty(POS_STYLE_VARS[i]);
+		}
 	}
 
 	loadWordsToOverrideDict() {
