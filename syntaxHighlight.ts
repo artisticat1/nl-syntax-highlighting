@@ -35,7 +35,7 @@ function getDecosOnLine(view: EditorView, lineNumber: number) {
     const docText = view.state.sliceDoc(line.from, line.to);
 
     // @ts-ignore
-    const plugin:NLSyntaxHighlightPlugin = window.app.plugins.plugins['nl-syntax-highlighting'];
+    const plugin:NLSyntaxHighlightPlugin = window.app.plugins.plugins['multilanguage-pos-highlighter'];
     const language: NlpLanguage = plugin.settings.language;
 
     for (const span of getPosSpans(docText, language)) {

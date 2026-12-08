@@ -1,5 +1,5 @@
 {
-	"id": "nl-syntax-highlighting",
+	"id": "multilanguage-pos-highlighter",
 	"name": "Multilanguage Part-of-Speech Highlighter",
 	"version": "0.1.0",
 	"minAppVersion": "0.15.0",
