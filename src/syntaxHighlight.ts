@@ -5,16 +5,16 @@ import MultilanguagePosHighlightPlugin from "./main";
 // set by the plugin on load; avoids relying on internal app.plugins lookups
 let pluginInstance: MultilanguagePosHighlightPlugin | null = null;
 
-// bumped whenever settings that affect decorations change (language, overrides);
-// the view plugin regenerates all decorations when it sees a new version
-let highlightVersion = 0;
-
 export function setHighlightPlugin(plugin: MultilanguagePosHighlightPlugin | null): void {
 	pluginInstance = plugin;
 }
 
-export function bumpHighlightVersion(): void {
-	highlightVersion++;
+// settings that affect the generated decorations; compared on every update
+// so e.g. a language change in the dropdown triggers a full regeneration
+function decorationsKey(): string {
+	const p = pluginInstance;
+	if (!p || !p.settings) return "";
+	return `${p.settings.language}|${p.settings.wordsToOverride}`;
 }
 
 
@@ -102,17 +102,18 @@ function decosByLineToDecorationSet(view: EditorView, decorationsByLine: {[lineN
 export const MultilanguagePosHighlightViewPlugin = ViewPlugin.fromClass(class {
     decorations: DecorationSet;
     decorationsByLine: {[lineNumber: number]: DecorationSpec[]};
-    private lastVersion: number;
+    private lastDecorationsKey: string;
 
     constructor(view: EditorView) {
-        this.lastVersion = highlightVersion;
+        this.lastDecorationsKey = decorationsKey();
         this.decorationsByLine = getAllDecosByLine(view);
         this.decorations = decosByLineToDecorationSet(view, this.decorationsByLine);
     }
 
     update(update: ViewUpdate) {
-        let shouldRegenerateAllDecorations = highlightVersion !== this.lastVersion;
-        this.lastVersion = highlightVersion;
+        // regenerate everything when the relevant settings changed (e.g. language dropdown)
+        let shouldRegenerateAllDecorations = decorationsKey() !== this.lastDecorationsKey;
+        this.lastDecorationsKey = decorationsKey();
 
         if (update.docChanged) {
             // Performance:

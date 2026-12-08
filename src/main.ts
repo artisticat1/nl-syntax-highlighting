@@ -1,5 +1,5 @@
 import { Plugin } from 'obsidian';
-import { MultilanguagePosHighlightViewPlugin, setHighlightPlugin, bumpHighlightVersion } from './syntaxHighlight';
+import { MultilanguagePosHighlightViewPlugin, setHighlightPlugin } from './syntaxHighlight';
 import { MultilanguagePosHighlightPluginSettings, DEFAULT_SETTINGS, MultilanguagePosHighlightSettingTab } from './settings';
 import { Extension } from '@codemirror/state';
 
@@ -97,7 +97,6 @@ export default class MultilanguagePosHighlightPlugin extends Plugin {
 	}
 
 	reloadEditorExtensions() {
-		bumpHighlightVersion();
 		if (this.settings.enabled) {
 			this.extensions.pop();
 			this.app.workspace.updateOptions();
