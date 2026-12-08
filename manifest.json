@@ -1,6 +1,6 @@
 {
 	"id": "nl-syntax-highlighting",
-	"name": "Natural Language Syntax Highlighting",
+	"name": "Multilanguage Part-of-Speech Highlighter",
 	"version": "0.4.0",
 	"minAppVersion": "0.15.0",
 	"description": "Highlight adjectives, nouns, adverbs, verbs, and conjunctions in the editor",
