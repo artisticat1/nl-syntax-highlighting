@@ -1,4 +1,10 @@
 import enNlp from "compromise";
+import deNlp from "de-compromise";
+import esNlp from "es-compromise";
+import frNlp from "fr-compromise";
+import itNlp from "it-compromise";
+import ptNlp from "pt-compromise";
+import jaNlp from "ja-compromise";
 
 export type NlpLanguage = "en" | "de" | "es" | "fr" | "it" | "pt" | "ja";
 
@@ -8,18 +14,9 @@ export interface LanguageInfo {
 	code: NlpLanguage;
 	/** short native name, used in the settings dropdown */
 	name: string;
-	/** longer label with library name, used in notices/README */
+	/** longer label with library name, used in README */
 	label: string;
 	quality: LanguageQuality;
-	/** true = shipped inside main.js; false = downloaded on first use (see languagePacks.ts) */
-	bundled: boolean;
-	/** npm package used for the runtime download, pinned to `version` */
-	pkg: string;
-	version: string;
-	/** file inside the npm package; the .mjs build is used at runtime (see languagePacks.ts) */
-	file: string;
-	/** approximate download size in KB, shown in the settings UI */
-	sizeKB: number;
 }
 
 export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: string }> = {
@@ -33,15 +30,14 @@ export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: strin
 // - de/es/fr/it/ja: rule-based forks of compromise (0.x); work well but occasionally
 //   mis-tag (the "Words to override" setting exists for those cases)
 // - pt: 0.1.0, earliest-stage fork
-// NOTE: keep `version` in sync with devDependencies in package.json (used by the test suite)
 export const LANGUAGES: LanguageInfo[] = [
-	{ code: "en", name: "English", label: "English (compromise)", quality: "stable", bundled: true, pkg: "compromise", version: "14.8.1", file: "builds/compromise.cjs", sizeKB: 0 },
-	{ code: "de", name: "Deutsch", label: "Deutsch (de-compromise)", quality: "beta", bundled: false, pkg: "de-compromise", version: "0.1.2", file: "builds/de-compromise.cjs", sizeKB: 526 },
-	{ code: "es", name: "Español", label: "Español (es-compromise)", quality: "beta", bundled: false, pkg: "es-compromise", version: "0.4.0", file: "builds/es-compromise.cjs", sizeKB: 626 },
-	{ code: "fr", name: "Français", label: "Français (fr-compromise)", quality: "beta", bundled: false, pkg: "fr-compromise", version: "0.4.0", file: "builds/fr-compromise.cjs", sizeKB: 597 },
-	{ code: "it", name: "Italiano", label: "Italiano (it-compromise)", quality: "beta", bundled: false, pkg: "it-compromise", version: "0.4.0", file: "builds/it-compromise.cjs", sizeKB: 746 },
-	{ code: "pt", name: "Português", label: "Português (pt-compromise)", quality: "experimental", bundled: false, pkg: "pt-compromise", version: "0.1.0", file: "builds/pt-compromise.cjs", sizeKB: 638 },
-	{ code: "ja", name: "日本語", label: "日本語 (ja-compromise)", quality: "beta", bundled: false, pkg: "ja-compromise", version: "0.3.0", file: "builds/ja-compromise.cjs", sizeKB: 569 },
+	{ code: "en", name: "English", label: "English (compromise)", quality: "stable" },
+	{ code: "de", name: "Deutsch", label: "Deutsch (de-compromise)", quality: "beta" },
+	{ code: "es", name: "Español", label: "Español (es-compromise)", quality: "beta" },
+	{ code: "fr", name: "Français", label: "Français (fr-compromise)", quality: "beta" },
+	{ code: "it", name: "Italiano", label: "Italiano (it-compromise)", quality: "beta" },
+	{ code: "pt", name: "Português", label: "Português (pt-compromise)", quality: "experimental" },
+	{ code: "ja", name: "日本語", label: "日本語 (ja-compromise)", quality: "beta" },
 ];
 
 export function getLanguageInfo(code: NlpLanguage): LanguageInfo | undefined {
@@ -67,10 +63,15 @@ interface DocLike {
 
 export type NlpFn = (text: string) => DocLike;
 
-// Only English is bundled; other languages are registered here at runtime
-// by LanguagePackManager once their pack is downloaded/loaded.
-const nlpInstances: Partial<Record<NlpLanguage, NlpFn>> = {
-	en: enNlp as unknown as NlpFn,
+// All languages are bundled into main.js; no runtime downloads.
+const nlpInstances: Record<NlpLanguage, NlpFn> = {
+	en: enNlp,
+	de: deNlp,
+	es: esNlp,
+	fr: frNlp,
+	it: itNlp,
+	pt: ptNlp,
+	ja: jaNlp,
 };
 
 export function registerNlpInstance(code: NlpLanguage, fn: NlpFn): void {
@@ -82,9 +83,8 @@ export function hasNlpInstance(code: NlpLanguage): boolean {
 }
 
 export function getNlp(language: NlpLanguage): NlpFn {
-	// fall back to English if the selected language pack is not loaded (yet)
-	const fallback: NlpFn = enNlp as unknown as NlpFn;
-	return nlpInstances[language] ?? nlpInstances.en ?? fallback;
+	// fall back to English for unknown codes
+	return nlpInstances[language] ?? nlpInstances.en;
 }
 
 function categoryForTags(tags: string[]): string | null {

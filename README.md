@@ -8,8 +8,6 @@ Colours can be customised in the plugin settings.
 
 The language of the text can be selected in the plugin settings under **Language**. Each language is processed with a fork of [compromise](https://github.com/spencermountain/compromise) and marked with a maturity indicator: 🟢 stable, 🟡 beta, 🔴 experimental.
 
-Only English is bundled by default. The other language packs are downloaded on first use and stored locally. They work offline afterwards; on mobile they are imported directly from the CDN. Manage them under **Language packs** in the settings (Download / Remove).
-
 ![screenshot 2](img/screenshot_2.png)
 
 The highlighting can be toggled on or off at any time via the command **Multilanguage Part-of-Speech Highlighter: Toggle on/off** in the Command palette.

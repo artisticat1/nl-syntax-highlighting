@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-multilanguage-pos-highlighter",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Highlight adjectives, nouns, adverbs, verbs, and conjunctions in the editor",
 	"main": "main.js",
 	"scripts": {
@@ -14,22 +14,22 @@
 	"author": "Robert Meissner",
 	"license": "MIT",
 	"devDependencies": {
+		"@codemirror/state": "^6.0.0",
+		"@codemirror/view": "^6.0.0",
 		"@types/node": "^16.11.6",
 		"@typescript-eslint/eslint-plugin": "5.29.0",
 		"@typescript-eslint/parser": "5.29.0",
-		"eslint": "^8.57.0",
-		"@codemirror/state": "^6.0.0",
-		"@codemirror/view": "^6.0.0",
-		"esbuild": "0.14.47",
-		"obsidian": "latest",
-		"tslib": "2.4.0",
-		"typescript": "4.7.4",
 		"compromise": "14.8.1",
 		"de-compromise": "^0.1.2",
 		"es-compromise": "^0.4.0",
+		"esbuild": "0.14.47",
+		"eslint": "^8.57.0",
 		"fr-compromise": "^0.4.0",
 		"it-compromise": "^0.4.0",
+		"ja-compromise": "^0.3.0",
+		"obsidian": "^1.16.0",
 		"pt-compromise": "^0.1.0",
-		"ja-compromise": "^0.3.0"
+		"tslib": "2.4.0",
+		"typescript": "4.7.4"
 	}
 }
