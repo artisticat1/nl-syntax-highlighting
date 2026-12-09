@@ -30,7 +30,7 @@ const norm = (spans: Span[]) => spans.map(key).sort();
 const catOf = (line: string, spans: Span[], w: string) =>
 	spans.filter(s => line.slice(s.start, s.end) === w).map(s => s.partOfSpeech);
 
-test("registry: all 7 languages load lazily on first use", () => {
+test("registry: all 7 languages bundled", () => {
 	assert.equal(LANGUAGES.length, 7);
 	for (const lang of LANGUAGES) {
 		assert.equal(typeof getNlp(lang.code), "function");
