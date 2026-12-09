@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-multilanguage-pos-highlighter",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Highlight adjectives, nouns, adverbs, verbs, and conjunctions in the editor.",
 	"main": "main.js",
 	"scripts": {
