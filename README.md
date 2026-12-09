@@ -13,6 +13,7 @@ The language of the text can be selected in the plugin settings under **Language
 The highlighting can be toggled on or off at any time via the command **Multilanguage Part-of-Speech Highlighter: Toggle on/off** in the Command palette.
 
 Multilanguage support includes:
+
 - 🟢 English ([compromise](https://github.com/spencermountain/compromise))
 - 🟡 German ([de-compromise](https://github.com/nlp-compromise/de-compromise))
 - 🟡 Spanish ([es-compromise](https://github.com/nlp-compromise/es-compromise))

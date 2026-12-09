@@ -8,6 +8,8 @@
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"test": "node esbuild.test.mjs && node --test .test-dist/*.test.js",
 		"lint": "eslint .",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [],
@@ -16,10 +18,7 @@
 	"devDependencies": {
 		"@codemirror/state": "^6.0.0",
 		"@codemirror/view": "^6.0.0",
-		"@eslint/js": "^10.0.1",
-		"@types/node": "^16.11.6",
-		"@typescript-eslint/eslint-plugin": "8.75.0",
-		"@typescript-eslint/parser": "8.75.0",
+		"@types/node": "^24.10.1",
 		"compromise": "14.8.1",
 		"de-compromise": "^0.1.2",
 		"es-compromise": "^0.4.0",
@@ -30,8 +29,12 @@
 		"it-compromise": "^0.4.0",
 		"ja-compromise": "^0.3.0",
 		"obsidian": "^1.16.0",
+		"prettier": "^3.10.1",
 		"pt-compromise": "^0.1.0",
 		"tslib": "2.4.0",
-		"typescript": "^5.9.3"
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.74.0",
+		"eslint-plugin-obsidianmd": "^0.6.0",
+		"jiti": "^2.6.1"
 	}
 }
