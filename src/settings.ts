@@ -58,8 +58,6 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 			{ pos: "conjunction", label: "Conjunctions", enabled: DEFAULT_SETTINGS.conjunctionEnabled },
 		] as const;
 
-		// plain loop instead of flatMap: the reviewer's type environment lacks the
-		// ES2019 lib, which made flatMap an error-typed (any) call
 		type PosItem =
 			| { name: string; control: { type: "toggle"; key: string; defaultValue: boolean } }
 			| { name: string; control: { type: "color"; key: string } };
