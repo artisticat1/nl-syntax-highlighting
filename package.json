@@ -7,7 +7,7 @@
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"test": "node esbuild.test.mjs && node --test .test-dist/*.test.js",
-		"lint": "eslint . --ext .ts",
+		"lint": "eslint .",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [],
@@ -16,20 +16,22 @@
 	"devDependencies": {
 		"@codemirror/state": "^6.0.0",
 		"@codemirror/view": "^6.0.0",
+		"@eslint/js": "^10.0.1",
 		"@types/node": "^16.11.6",
-		"@typescript-eslint/eslint-plugin": "5.29.0",
-		"@typescript-eslint/parser": "5.29.0",
+		"@typescript-eslint/eslint-plugin": "8.75.0",
+		"@typescript-eslint/parser": "8.75.0",
 		"compromise": "14.8.1",
 		"de-compromise": "^0.1.2",
 		"es-compromise": "^0.4.0",
 		"esbuild": "0.14.47",
-		"eslint": "^8.57.0",
+		"eslint": "^10.16.0",
 		"fr-compromise": "^0.4.0",
+		"globals": "^17.15.0",
 		"it-compromise": "^0.4.0",
 		"ja-compromise": "^0.3.0",
 		"obsidian": "^1.16.0",
 		"pt-compromise": "^0.1.0",
 		"tslib": "2.4.0",
-		"typescript": "4.7.4"
+		"typescript": "^5.9.3"
 	}
 }
