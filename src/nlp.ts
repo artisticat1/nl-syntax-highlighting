@@ -1,10 +1,4 @@
 import enNlp from "compromise";
-import deNlp from "de-compromise";
-import esNlp from "es-compromise";
-import frNlp from "fr-compromise";
-import itNlp from "it-compromise";
-import ptNlp from "pt-compromise";
-import jaNlp from "ja-compromise";
 
 export type NlpLanguage = "en" | "de" | "es" | "fr" | "it" | "pt" | "ja";
 
@@ -63,16 +57,32 @@ interface DocLike {
 
 export type NlpFn = (text: string) => DocLike;
 
-// All languages are bundled into main.js; no runtime downloads.
-const nlpInstances: Record<NlpLanguage, NlpFn> = {
-	en: enNlp,
-	de: deNlp,
-	es: esNlp,
-	fr: frNlp,
-	it: itNlp,
-	pt: ptNlp,
-	ja: jaNlp,
+function lazyNlp(mod: unknown): NlpFn {
+	const fn = typeof mod === "function" ? mod : (mod as { default?: unknown }).default;
+	if (typeof fn !== "function") throw new Error("language module did not export an nlp function");
+	return fn as NlpFn;
+}
+
+// All languages are bundled into main.js, but each fork is only executed on
+// first use (literal require() is statically bundled by esbuild and deferred),
+// so startup only pays for the selected language. No runtime downloads.
+const nlpLoaders: Record<NlpLanguage, () => NlpFn> = {
+	en: () => enNlp,
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	de: () => lazyNlp(require("de-compromise")),
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	es: () => lazyNlp(require("es-compromise")),
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	fr: () => lazyNlp(require("fr-compromise")),
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	it: () => lazyNlp(require("it-compromise")),
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	pt: () => lazyNlp(require("pt-compromise")),
+	// eslint-disable-next-line @typescript-eslint/no-var-requires
+	ja: () => lazyNlp(require("ja-compromise")),
 };
+
+const nlpInstances: Partial<Record<NlpLanguage, NlpFn>> = {};
 
 export function registerNlpInstance(code: NlpLanguage, fn: NlpFn): void {
 	nlpInstances[code] = fn;
@@ -83,8 +93,9 @@ export function hasNlpInstance(code: NlpLanguage): boolean {
 }
 
 export function getNlp(language: NlpLanguage): NlpFn {
+	if (!nlpInstances[language]) nlpInstances[language] = nlpLoaders[language]();
 	// fall back to English for unknown codes
-	return nlpInstances[language] ?? nlpInstances.en;
+	return nlpInstances[language] ?? getNlp("en");
 }
 
 function categoryForTags(tags: string[]): string | null {
