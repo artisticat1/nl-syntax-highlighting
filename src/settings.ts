@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, SettingDefinition, SettingDefinitionItem } from 'obsidian';
+import { App, PluginSettingTab } from 'obsidian';
 import MultilanguagePosHighlightPlugin from './main';
 import { NlpLanguage, LANGUAGES, QUALITY_META } from "./nlp";
 
@@ -46,7 +46,7 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	getSettingDefinitions(): SettingDefinitionItem[] {
+	getSettingDefinitions() {
 		const languageOptions: Record<string, string> = {};
 		for (const lang of LANGUAGES) languageOptions[lang.code] = `${QUALITY_META[lang.quality].emoji} ${lang.name}`;
 
@@ -58,14 +58,14 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 			{ pos: "conjunction", label: "Conjunctions", enabled: DEFAULT_SETTINGS.conjunctionEnabled },
 		] as const;
 
-		const posItems: SettingDefinition[] = partsOfSpeech.flatMap(({ pos, label, enabled }): SettingDefinition[] => [
+		const posItems = partsOfSpeech.flatMap(({ pos, label, enabled }) => [
 			{
 				name: label,
-				control: { type: "toggle", key: `${pos}Enabled`, defaultValue: enabled },
+				control: { type: "toggle" as const, key: `${pos}Enabled`, defaultValue: enabled },
 			},
 			{
 				name: `${label} color`,
-				control: { type: "color", key: `${pos}Color` },
+				control: { type: "color" as const, key: `${pos}Color` },
 			},
 		]);
 
@@ -73,31 +73,31 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 			{
 				name: "Enabled",
 				desc: "Toggle the highlighting on or off",
-				control: { type: "toggle", key: "enabled", defaultValue: DEFAULT_SETTINGS.enabled },
+				control: { type: "toggle" as const, key: "enabled", defaultValue: DEFAULT_SETTINGS.enabled },
 			},
 			{
 				name: "Language",
 				desc: "Language used for part-of-speech detection. 🟢 stable, 🟡 beta, 🔴 experimental",
-				control: { type: "dropdown", key: "language", defaultValue: DEFAULT_SETTINGS.language, options: languageOptions },
+				control: { type: "dropdown" as const, key: "language", defaultValue: DEFAULT_SETTINGS.language, options: languageOptions },
 			},
 			{
-				type: "group",
+				type: "group" as const,
 				heading: "Parts of speech",
 				items: posItems,
 			},
 			{
-				type: "group",
+				type: "group" as const,
 				heading: "Misc",
 				items: [
 					{
 						name: "Words to override",
 						desc: "Override the classification of words, one per line, in the format word: part-of-speech (e.g. snowy: adjective)",
-						control: { type: "textarea", key: "wordsToOverride", placeholder: "snowy: adjective\ncloud: noun" },
+						control: { type: "textarea" as const, key: "wordsToOverride", placeholder: "snowy: adjective\ncloud: noun" },
 					},
 					{
 						name: "CSS class to apply syntax highlighting to",
 						desc: "If specified, the syntax highlighting will only be applied to notes with the \"cssclass\" property in their YAML equal to the specified value",
-						control: { type: "text", key: "classToApplyHighlightingTo" },
+						control: { type: "text" as const, key: "classToApplyHighlightingTo" },
 					},
 				],
 			},
