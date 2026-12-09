@@ -1,0 +1,45 @@
+name: Automerge Dependabot
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened]
+
+concurrency:
+    group: automerge-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    automerge:
+        name: Automerge when CI passes
+        if: github.actor == 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            pull-requests: write
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            PR_URL: ${{ github.event.pull_request.html_url }}
+            HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        steps:
+            - name: Wait for the Node.js build workflow to pass
+              run: |
+                  for attempt in $(seq 1 60); do
+                      result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lint.yml/runs?head_sha=$HEAD_SHA&per_page=1" \
+                          --jq '.workflow_runs[0] | [(.status // "none"), (.conclusion // "none")] | @tsv' 2>/dev/null || echo -e "none\tnone")
+                      status="${result%%$'\t'*}"
+                      conclusion="${result##*$'\t'}"
+                      echo "CI build status: $status, conclusion: $conclusion (attempt $attempt)"
+                      if [ "$status" = "completed" ]; then
+                          if [ "$conclusion" = "success" ]; then
+                              exit 0
+                          fi
+                          echo "CI build finished with conclusion '$conclusion'; not merging."
+                          exit 1
+                      fi
+                      sleep 30
+                  done
+                  echo "Timed out waiting for the CI build; not merging."
+                  exit 1
+
+            - name: Merge the Dependabot PR
+              run: gh pr merge "$PR_URL" --squash --delete-branch

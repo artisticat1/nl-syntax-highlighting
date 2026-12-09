@@ -15,8 +15,14 @@ main.js
 # Exclude sourcemaps
 *.map
 
+# Test build output
+.test-dist
+
 # obsidian
 data.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
+
+# Test build output
+.test-dist
