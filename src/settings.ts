@@ -105,8 +105,7 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 	}
 
 	override async setControlValue(key: string, value: unknown): Promise<void> {
-		const settings = this.plugin.settings as unknown as Record<string, unknown>;
-		settings[key] = value;
+		Object.assign(this.plugin.settings, { [key]: value });
 		await this.plugin.saveSettings();
 
 		if (key === "enabled") this.plugin.updateExtensionEnabled(value as boolean);
