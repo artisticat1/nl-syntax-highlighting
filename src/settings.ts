@@ -58,16 +58,14 @@ export class MultilanguagePosHighlightSettingTab extends PluginSettingTab {
 			{ pos: "conjunction", label: "Conjunctions", enabled: DEFAULT_SETTINGS.conjunctionEnabled },
 		] as const;
 
-		const posItems = partsOfSpeech.flatMap(({ pos, label, enabled }) => [
-			{
-				name: label,
-				control: { type: "toggle" as const, key: `${pos}Enabled`, defaultValue: enabled },
-			},
-			{
-				name: `${label} color`,
-				control: { type: "color" as const, key: `${pos}Color` },
-			},
-		]);
+		type PosItem =
+			| { name: string; control: { type: "toggle"; key: string; defaultValue: boolean } }
+			| { name: string; control: { type: "color"; key: string } };
+		const posItems: PosItem[] = [];
+		for (const { pos, label, enabled } of partsOfSpeech) {
+			posItems.push({ name: label, control: { type: "toggle", key: `${pos}Enabled`, defaultValue: enabled } });
+			posItems.push({ name: `${label} color`, control: { type: "color", key: `${pos}Color` } });
+		}
 
 		return [
 			{
