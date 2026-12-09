@@ -1,14 +1,14 @@
-import enNlp from "compromise";
-import deNlp from "de-compromise";
-import esNlp from "es-compromise";
-import frNlp from "fr-compromise";
-import itNlp from "it-compromise";
-import ptNlp from "pt-compromise";
-import jaNlp from "ja-compromise";
+import enNlp from 'compromise';
+import deNlp from 'de-compromise';
+import esNlp from 'es-compromise';
+import frNlp from 'fr-compromise';
+import itNlp from 'it-compromise';
+import ptNlp from 'pt-compromise';
+import jaNlp from 'ja-compromise';
 
-export type NlpLanguage = "en" | "de" | "es" | "fr" | "it" | "pt" | "ja";
+export type NlpLanguage = 'en' | 'de' | 'es' | 'fr' | 'it' | 'pt' | 'ja';
 
-export type LanguageQuality = "stable" | "beta" | "experimental";
+export type LanguageQuality = 'stable' | 'beta' | 'experimental';
 
 export interface LanguageInfo {
 	code: NlpLanguage;
@@ -19,10 +19,10 @@ export interface LanguageInfo {
 	quality: LanguageQuality;
 }
 
-export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: string }> = {
-	stable: { emoji: "🟢", label: "stable" },
-	beta: { emoji: "🟡", label: "beta" },
-	experimental: { emoji: "🔴", label: "experimental" },
+export const QUALITY_META: Record<LanguageQuality, {emoji: string; label: string}> = {
+	stable: {emoji: '🟢', label: 'stable'},
+	beta: {emoji: '🟡', label: 'beta'},
+	experimental: {emoji: '🔴', label: 'experimental'},
 };
 
 // Quality reflects how mature the underlying NLP library is:
@@ -31,13 +31,13 @@ export const QUALITY_META: Record<LanguageQuality, { emoji: string; label: strin
 //   mis-tag (the "Words to override" setting exists for those cases)
 // - pt: 0.1.0, earliest-stage fork
 export const LANGUAGES: LanguageInfo[] = [
-	{ code: "en", name: "English", label: "English (compromise)", quality: "stable" },
-	{ code: "de", name: "Deutsch", label: "Deutsch (de-compromise)", quality: "beta" },
-	{ code: "es", name: "Español", label: "Español (es-compromise)", quality: "beta" },
-	{ code: "fr", name: "Français", label: "Français (fr-compromise)", quality: "beta" },
-	{ code: "it", name: "Italiano", label: "Italiano (it-compromise)", quality: "beta" },
-	{ code: "pt", name: "Português", label: "Português (pt-compromise)", quality: "experimental" },
-	{ code: "ja", name: "日本語", label: "日本語 (ja-compromise)", quality: "beta" },
+	{code: 'en', name: 'English', label: 'English (compromise)', quality: 'stable'},
+	{code: 'de', name: 'Deutsch', label: 'Deutsch (de-compromise)', quality: 'beta'},
+	{code: 'es', name: 'Español', label: 'Español (es-compromise)', quality: 'beta'},
+	{code: 'fr', name: 'Français', label: 'Français (fr-compromise)', quality: 'beta'},
+	{code: 'it', name: 'Italiano', label: 'Italiano (it-compromise)', quality: 'beta'},
+	{code: 'pt', name: 'Português', label: 'Português (pt-compromise)', quality: 'experimental'},
+	{code: 'ja', name: '日本語', label: '日本語 (ja-compromise)', quality: 'beta'},
 ];
 
 export function getLanguageInfo(code: NlpLanguage): LanguageInfo | undefined {
@@ -58,7 +58,7 @@ interface TermJson {
 }
 
 interface DocLike {
-	json(): { terms: TermJson[] }[];
+	json(): {terms: TermJson[]}[];
 }
 
 export type NlpFn = (text: string) => DocLike;
@@ -90,11 +90,11 @@ export function getNlp(language: NlpLanguage): NlpFn {
 
 function categoryForTags(tags: string[]): string | null {
 	const has = (tag: string) => tags.indexOf(tag) !== -1;
-	if (has("Adjective") || has("IAdjective")) return "adjective"; // IAdjective: Japanese i-adjectives
-	if (has("Noun") && !has("Pronoun") && !has("Possessive") && !has("Determiner")) return "noun";
-	if (has("Adverb")) return "adverb";
-	if (has("Verb")) return "verb";
-	if (has("Conjunction")) return "conjunction";
+	if (has('Adjective') || has('IAdjective')) return 'adjective'; // IAdjective: Japanese i-adjectives
+	if (has('Noun') && !has('Pronoun') && !has('Possessive') && !has('Determiner')) return 'noun';
+	if (has('Adverb')) return 'adverb';
+	if (has('Verb')) return 'verb';
+	if (has('Conjunction')) return 'conjunction';
 	return null;
 }
 
@@ -109,7 +109,7 @@ export function getPosSpans(text: string, language: NlpLanguage): PosSpan[] {
 			offset = end + term.post.length;
 			const category = categoryForTags(term.tags);
 			if (category !== null && end > start) {
-				spans.push({ partOfSpeech: category, start, end });
+				spans.push({partOfSpeech: category, start, end});
 			}
 		}
 	}
